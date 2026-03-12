@@ -1,42 +1,33 @@
-# sv
+# Temporal
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+An interactive analog clock learning game for kids, built with Svelte 5.
 
-## Creating a project
+## Features
 
-If you're seeing this, you've probably already done this step. Congrats!
+**Two game modes:**
+- **Set the Clock** — a digital time is shown; drag the clock hands to match it
+- **Read the Clock** — an analog clock is shown; type the time you see
 
-```sh
-# create a new project
-npx sv create my-app
+**Training focus** (per mode):
+- **Hours** — practice hour positions only (minutes locked at 12)
+- **Minutes** — practice minute positions only (hour locked at 12)
+- **Both** — fully random times
+
+**Display labels** — independently toggle which labels are shown on the clock face (hours, minutes, or both), regardless of what is being trained.
+
+## Development
+
+```bash
+npm install
+npm run dev       # start dev server
+npm run build     # production build
+npm run preview   # preview production build
+npm run check     # type-check
+npm run format    # auto-format with Prettier
 ```
 
-To recreate this project with the same configuration:
+## Tech stack
 
-```sh
-# recreate this project
-npx sv@0.12.4 create --template minimal --types ts --add prettier --install npm temporal
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- [Svelte 5](https://svelte.dev) / [SvelteKit](https://kit.svelte.dev)
+- TypeScript
+- SVG clock with pointer-event drag handling
