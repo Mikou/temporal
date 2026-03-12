@@ -57,53 +57,56 @@
     return angle
   }
 
+  let activeHandle: (HTMLElement | SVGElement) | null = null
+
+  function onDragMove(event: PointerEvent) {
+    const angle = getAngleFromPointer(event)
+    if (draggingMinute) {
+      let delta = angle - prevMinuteAngle
+      if (delta > 180) delta -= 360
+      if (delta < -180) delta += 360
+      const minuteDelta = delta / 6
+      if (Math.abs(minuteDelta) > 0.05) rawTotalMinutes += minuteDelta
+      prevMinuteAngle = angle
+    } else if (draggingHour) {
+      let delta = angle - prevHourAngle
+      if (delta > 180) delta -= 360
+      if (delta < -180) delta += 360
+      // 360° = 12 hours = 720 minutes → 1° = 2 minutes
+      const minuteDelta = delta * 2
+      if (Math.abs(minuteDelta) > 0.05) rawTotalMinutes += minuteDelta
+      prevHourAngle = angle
+    }
+  }
+
+  function onDragEnd() {
+    draggingMinute = false
+    draggingHour = false
+    activeHandle?.blur()
+    activeHandle = null
+    window.removeEventListener('pointermove', onDragMove)
+    window.removeEventListener('pointerup', onDragEnd)
+    window.removeEventListener('pointercancel', onDragEnd)
+  }
+
+  function startDrag() {
+    window.addEventListener('pointermove', onDragMove)
+    window.addEventListener('pointerup', onDragEnd)
+    window.addEventListener('pointercancel', onDragEnd)
+  }
+
   function minutePointerDown(event: PointerEvent) {
     draggingMinute = true
     prevMinuteAngle = getAngleFromPointer(event)
-    ;(event.target as Element).setPointerCapture(event.pointerId)
-  }
-
-  function minutePointerMove(event: PointerEvent) {
-    if (!draggingMinute) return
-    const angle = getAngleFromPointer(event)
-    let delta = angle - prevMinuteAngle
-    if (delta > 180) delta -= 360
-    if (delta < -180) delta += 360
-    const minuteDelta = delta / 6
-    if (Math.abs(minuteDelta) > 0.05) {
-      rawTotalMinutes += minuteDelta
-    }
-    prevMinuteAngle = angle
-  }
-
-  function minutePointerUp(event: PointerEvent) {
-    draggingMinute = false
-    ;(event.target as HTMLElement).blur()
+    activeHandle = event.target as SVGElement
+    startDrag()
   }
 
   function hourPointerDown(event: PointerEvent) {
     draggingHour = true
     prevHourAngle = getAngleFromPointer(event)
-    ;(event.target as Element).setPointerCapture(event.pointerId)
-  }
-
-  function hourPointerMove(event: PointerEvent) {
-    if (!draggingHour) return
-    const angle = getAngleFromPointer(event)
-    let delta = angle - prevHourAngle
-    if (delta > 180) delta -= 360
-    if (delta < -180) delta += 360
-    // 360° = 12 hours = 720 minutes → 1° = 2 minutes
-    const minuteDelta = delta * 2
-    if (Math.abs(minuteDelta) > 0.05) {
-      rawTotalMinutes += minuteDelta
-    }
-    prevHourAngle = angle
-  }
-
-  function hourPointerUp(event: PointerEvent) {
-    draggingHour = false
-    ;(event.target as HTMLElement).blur()
+    activeHandle = event.target as SVGElement
+    startDrag()
   }
 </script>
 
@@ -113,6 +116,7 @@
   width={size}
   height={size}
   class="clock"
+  style="touch-action: none"
 >
   <!-- Clock face -->
   <circle cx="300" cy="300" r="280" fill="white" stroke="black" stroke-width="8" />
@@ -186,9 +190,6 @@
       aria-valuemin={1}
       aria-valuemax={12}
       onpointerdown={hourPointerDown}
-      onpointermove={hourPointerMove}
-      onpointerup={hourPointerUp}
-      onpointercancel={hourPointerUp}
     />
   {/if}
 
@@ -206,9 +207,6 @@
       aria-valuemin={0}
       aria-valuemax={59}
       onpointerdown={minutePointerDown}
-      onpointermove={minutePointerMove}
-      onpointerup={minutePointerUp}
-      onpointercancel={minutePointerUp}
     />
   {/if}
 
@@ -237,6 +235,7 @@
     cursor: grab;
     opacity: 0;
     transition: opacity 0.15s;
+    touch-action: none;
   }
 
   .hour-handle {
@@ -246,10 +245,19 @@
     cursor: grab;
     opacity: 0;
     transition: opacity 0.15s;
+    touch-action: none;
   }
 
   .minute-handle:active,
   .hour-handle:active {
     cursor: grabbing;
+  }
+
+  /* Touch devices have no hover — keep handles always visible */
+  @media (hover: none) {
+    .minute-handle,
+    .hour-handle {
+      opacity: 1;
+    }
   }
 </style>
