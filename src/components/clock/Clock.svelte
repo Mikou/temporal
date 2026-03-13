@@ -1,7 +1,7 @@
 <script lang="ts">
   const hourLabels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   const minuteLabels = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 0]
-  const ticks = Array.from({ length: 12 }, (_, i) => i)
+  const ticks = Array.from({ length: 60 }, (_, i) => i)
 
   const center = 300
   const minuteHandLength = 200
@@ -158,14 +158,14 @@
     {/each}
   {/if}
 
-  <!-- Hour ticks -->
+  <!-- Ticks (60 total: major every 5 min, minor in between) -->
   {#each ticks as _, i}
-    {@const angle = 30 * i}
-    <line
-      x1="300" y1="150" x2="300" y2="170"
-      stroke="black" stroke-width="3"
-      transform={`rotate(${angle},300,300)`}
-    />
+    {@const angle = 6 * i}
+    {#if i % 5 === 0}
+      <line x1="300" y1="150" x2="300" y2="180" stroke="black" stroke-width="3" transform={`rotate(${angle},300,300)`} />
+    {:else}
+      <line x1="300" y1="158" x2="300" y2="174" stroke="#bbb" stroke-width="1.5" transform={`rotate(${angle},300,300)`} />
+    {/if}
   {/each}
 
   <!-- Hour hand -->
@@ -182,7 +182,7 @@
       style="transform-origin: 300px 300px"
       onanimationend={(e) => { if (e.animationName === 'wiggle') wiggling = false }}
     >
-      <line x1="300" y1="300" x2="300" y2="100" stroke="black" stroke-width="5" stroke-linecap="round" />
+      <line x1="300" y1="300" x2="300" y2="150" stroke="black" stroke-width="5" stroke-linecap="round" />
     </g>
 
     {#if draggable === 'minute' || draggable === 'both'}
@@ -195,7 +195,7 @@
       <circle
         class="minute-handle"
         cx="300"
-        cy="100"
+        cy="150"
         r="20"
         role="slider"
         tabindex="0"
