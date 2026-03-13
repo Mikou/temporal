@@ -28,7 +28,11 @@
   let draggingHour = false
   let prevMinuteAngle = 0
   let prevHourAngle = 0
-  let wiggling = $state(true)
+  let wiggling = $state(false)
+
+  $effect(() => {
+    wiggling = draggable !== 'none'
+  })
 
   // Sync with props when parent passes a new time (e.g. new question)
   $effect(() => {
