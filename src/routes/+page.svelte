@@ -1,8 +1,9 @@
 <script lang="ts">
 	import SetClock from '../components/scenes/SetClock.svelte'
 	import ReadClock from '../components/scenes/ReadClock.svelte'
+	import LiveClock from '../components/scenes/LiveClock.svelte'
 
-	let gameMode: 'set' | 'read' = 'set'
+	let gameMode: 'set' | 'read' | 'live' = 'set'
 	let trainingMode: 'hours' | 'minutes' | 'both' = 'both'
 	let labelMode: 'hours' | 'minutes' | 'both' = 'hours'
 	let sidebarOpen = true
@@ -81,11 +82,6 @@
 		padding: 4px;
 	}
 
-	.toggle-group.cols-2 {
-		grid-template-columns: repeat(2, 1fr);
-		width: 300px;
-	}
-
 	.toggle-group.cols-3 {
 		grid-template-columns: repeat(3, 1fr);
 		width: 300px;
@@ -115,10 +111,10 @@
 		transition: transform 0.25s ease;
 	}
 
-	.cols-2 .slider { width: calc((100% - 8px) / 2); }
 	.cols-3 .slider { width: calc((100% - 8px) / 3); }
 
-	#mode-read:checked ~ .slider { transform: translateX(100%); }
+	#mode-read:checked ~ .slider  { transform: translateX(100%); }
+	#mode-live:checked ~ .slider  { transform: translateX(200%); }
 
 	#train-minutes:checked ~ .slider { transform: translateX(100%); }
 	#train-both:checked ~ .slider { transform: translateX(200%); }
@@ -159,12 +155,15 @@
 			<div class="controls">
 				<div class="control-row">
 					<span class="control-label">Game Mode</span>
-					<div class="toggle-group cols-2">
+					<div class="toggle-group cols-3">
 						<input type="radio" id="mode-set" name="game-mode" value="set" checked bind:group={gameMode} />
 						<label for="mode-set">Set the Clock</label>
 
 						<input type="radio" id="mode-read" name="game-mode" value="read" bind:group={gameMode} />
 						<label for="mode-read">Read the Clock</label>
+
+						<input type="radio" id="mode-live" name="game-mode" value="live" bind:group={gameMode} />
+						<label for="mode-live">Current Time</label>
 
 						<span class="slider"></span>
 					</div>
@@ -208,8 +207,10 @@
 		{#key `${gameMode}-${trainingMode}`}
 			{#if gameMode === 'set'}
 				<SetClock {trainingMode} {labelMode} />
-			{:else}
+			{:else if gameMode === 'read'}
 				<ReadClock {trainingMode} {labelMode} />
+			{:else}
+				<LiveClock {trainingMode} {labelMode} />
 			{/if}
 		{/key}
 	</div>
