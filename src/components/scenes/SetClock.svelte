@@ -1,6 +1,7 @@
 <script lang="ts">
   import Clock from '../clock/Clock.svelte'
   import { gameStore } from '../../stores/gameStore'
+  import confetti from 'canvas-confetti'
 
   type TrainingMode = 'hours' | 'minutes' | 'both'
   let {
@@ -27,6 +28,7 @@
   let currentMinutes = $state(0)
   let feedback = $state<string | null>(null)
   let checked = $state(false)
+  let checkBtnEl: HTMLButtonElement = $state()!
 
   const draggable = $derived(
     trainingMode === 'hours' ? 'hour' : trainingMode === 'minutes' ? 'minute' : 'both',
@@ -49,6 +51,11 @@
     if (isCorrect(currentMinutes)) {
       feedback = 'Correct!'
       gameStore.incrementScore()
+      const rect = checkBtnEl.getBoundingClientRect()
+      confetti({ particleCount: 120, spread: 70, origin: {
+        x: (rect.left + rect.width / 2) / window.innerWidth,
+        y: rect.top / window.innerHeight,
+      } })
     } else {
       feedback = `Not quite — the answer was ${formatTime(target.h, target.m)}`
       gameStore.setFeedback(false, feedback)
@@ -82,7 +89,7 @@
   {/key}
 
   {#if !checked}
-    <button onclick={checkAnswer}>Check</button>
+    <button bind:this={checkBtnEl} onclick={checkAnswer}>Check</button>
   {:else}
     <p class="feedback" class:correct={feedback === 'Correct!'} class:wrong={feedback !== 'Correct!'}>{feedback}</p>
     <button onclick={nextQuestion}>Next</button>
