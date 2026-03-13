@@ -3,14 +3,19 @@
   import { gameStore } from '../../stores/gameStore'
 
   type TrainingMode = 'hours' | 'minutes' | 'both'
-  let { trainingMode, labelMode }: { trainingMode: TrainingMode; labelMode: TrainingMode } = $props()
+  let {
+    trainingMode,
+    labelMode,
+    snapMinutes = 5,
+  }: { trainingMode: TrainingMode; labelMode: TrainingMode; snapMinutes?: number } = $props()
 
   // Hours mode: minutes always 0 (user only reads the hour)
   // Minutes mode: hour fixed at 12 (user only reads the minute)
   // Both: fully random time
   function randomTime() {
     const h = Math.floor(Math.random() * 12) + 1
-    const m = Math.floor(Math.random() * 12) * 5
+    const steps = Math.floor(60 / snapMinutes)
+    const m = Math.floor(Math.random() * steps) * snapMinutes
     return {
       h: trainingMode === 'minutes' ? 12 : h,
       m: trainingMode === 'hours' ? 0 : m,
@@ -136,6 +141,7 @@
     border-radius: 8px;
     padding: 8px 4px;
     outline: none;
+    appearance: textfield;
     -moz-appearance: textfield;
   }
 

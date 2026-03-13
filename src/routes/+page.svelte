@@ -3,10 +3,11 @@
 	import ReadClock from '../components/scenes/ReadClock.svelte'
 	import LiveClock from '../components/scenes/LiveClock.svelte'
 
-	let gameMode: 'set' | 'read' | 'live' = 'set'
-	let trainingMode: 'hours' | 'minutes' | 'both' = 'both'
-	let labelMode: 'hours' | 'minutes' | 'both' = 'hours'
-	let sidebarOpen = true
+	let gameMode = $state<'set' | 'read' | 'live'>('set')
+	let trainingMode = $state<'hours' | 'minutes' | 'both'>('both')
+	let labelMode = $state<'hours' | 'minutes' | 'both'>('hours')
+	let snapMinutes = $state(5)
+	let sidebarOpen = $state(true)
 </script>
 
 <style>
@@ -84,7 +85,7 @@
 
 	.toggle-group.cols-3 {
 		grid-template-columns: repeat(3, 1fr);
-		width: 300px;
+		width: 400px;
 	}
 
 	.toggle-group input {
@@ -123,6 +124,29 @@
 	#label-both:checked ~ .slider { transform: translateX(200%); }
 
 	input:checked + label { font-weight: 600; }
+
+	.toggle-group.accent {
+		background: #c2dff9;
+	}
+
+	.control-select {
+		width: 400px;
+		padding: 10px 12px;
+		font-size: 14px;
+		border: none;
+		border-radius: 999px;
+		background: #eee;
+		cursor: pointer;
+		appearance: none;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+		background-repeat: no-repeat;
+		background-position: right 14px center;
+	}
+
+	.control-select:focus {
+		outline: 2px solid #1976d2;
+		outline-offset: 2px;
+	}
 
 	.controls {
 		display: flex;
@@ -185,9 +209,19 @@
 					</div>
 				</div>
 
+				{#if gameMode !== 'live'}
+				<div class="control-row">
+					<span class="control-label">Difficulty</span>
+					<select class="control-select" bind:value={snapMinutes}>
+						<option value={5}>Every 5 minutes</option>
+						<option value={1}>Every minute</option>
+					</select>
+				</div>
+				{/if}
+
 				<div class="control-row">
 					<span class="control-label">Display mode</span>
-					<div class="toggle-group cols-3">
+					<div class="toggle-group cols-3 accent">
 						<input type="radio" id="label-hours" name="labels" value="hours" checked bind:group={labelMode} />
 						<label for="label-hours">Hours</label>
 
@@ -204,11 +238,11 @@
 			{/if}
 		</div>
 
-		{#key `${gameMode}-${trainingMode}`}
+		{#key `${gameMode}-${trainingMode}-${snapMinutes}`}
 			{#if gameMode === 'set'}
-				<SetClock {trainingMode} {labelMode} />
+				<SetClock {trainingMode} {labelMode} {snapMinutes} />
 			{:else if gameMode === 'read'}
-				<ReadClock {trainingMode} {labelMode} />
+				<ReadClock {trainingMode} {labelMode} {snapMinutes} />
 			{:else}
 				<LiveClock {trainingMode} {labelMode} />
 			{/if}
