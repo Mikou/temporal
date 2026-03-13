@@ -28,6 +28,7 @@
   let draggingHour = false
   let prevMinuteAngle = 0
   let prevHourAngle = 0
+  let wiggling = $state(true)
 
   // Sync with props when parent passes a new time (e.g. new question)
   $effect(() => {
@@ -96,6 +97,7 @@
   }
 
   function minutePointerDown(event: PointerEvent) {
+    wiggling = false
     draggingMinute = true
     prevMinuteAngle = getAngleFromPointer(event)
     activeHandle = event.target as SVGElement
@@ -169,12 +171,38 @@
     transform={`rotate(${hourAngle},300,300)`}
   />
 
-  <!-- Minute hand -->
-  <line
-    x1="300" y1="300" x2="300" y2="100"
-    stroke="black" stroke-width="5" stroke-linecap="round"
-    transform={`rotate(${minuteAngle},300,300)`}
-  />
+  <!-- Minute hand group (rotation + optional wiggle) -->
+  <g transform={`rotate(${minuteAngle},300,300)`}>
+    <g
+      class:wiggle={wiggling}
+      style="transform-origin: 300px 300px"
+      onanimationend={(e) => { if (e.animationName === 'wiggle') wiggling = false }}
+    >
+      <line x1="300" y1="300" x2="300" y2="100" stroke="black" stroke-width="5" stroke-linecap="round" />
+    </g>
+
+    {#if draggable === 'minute' || draggable === 'both'}
+      <!-- Arrow hints flanking the handle, shown during wiggle -->
+      {#if wiggling}
+        <polygon class="hint-arrow" points="275,90 275,110 248,100" />
+        <polygon class="hint-arrow" points="325,90 325,110 352,100" />
+      {/if}
+
+      <circle
+        class="minute-handle"
+        cx="300"
+        cy="100"
+        r="20"
+        role="slider"
+        tabindex="0"
+        aria-label="Minute hand"
+        aria-valuenow={displayMinutes}
+        aria-valuemin={0}
+        aria-valuemax={59}
+        onpointerdown={minutePointerDown}
+      />
+    {/if}
+  </g>
 
   <!-- Draggable hour handle -->
   {#if draggable === 'hour' || draggable === 'both'}
@@ -190,23 +218,6 @@
       aria-valuemin={1}
       aria-valuemax={12}
       onpointerdown={hourPointerDown}
-    />
-  {/if}
-
-  <!-- Draggable minute handle -->
-  {#if draggable === 'minute' || draggable === 'both'}
-    <circle
-      class="minute-handle"
-      cx={minuteTipX}
-      cy={minuteTipY}
-      r="20"
-      role="slider"
-      tabindex="0"
-      aria-label="Minute hand"
-      aria-valuenow={displayMinutes}
-      aria-valuemin={0}
-      aria-valuemax={59}
-      onpointerdown={minutePointerDown}
     />
   {/if}
 
@@ -251,6 +262,34 @@
   .minute-handle:active,
   .hour-handle:active {
     cursor: grabbing;
+  }
+
+  @keyframes wiggle {
+    0%   { transform: rotate(0deg); }
+    20%  { transform: rotate(-12deg); }
+    40%  { transform: rotate(12deg); }
+    60%  { transform: rotate(-8deg); }
+    80%  { transform: rotate(8deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .wiggle {
+    animation: wiggle 1.2s ease-in-out 0.6s 1 both;
+    transform-origin: 300px 300px;
+  }
+
+  @keyframes hint-fade {
+    0%   { opacity: 0; }
+    20%  { opacity: 0.75; }
+    75%  { opacity: 0.75; }
+    100% { opacity: 0; }
+  }
+
+  .hint-arrow {
+    fill: #1976d2;
+    opacity: 0;
+    pointer-events: none;
+    animation: hint-fade 1.8s ease-in-out 0.4s 1 forwards;
   }
 
   /* Touch devices have no hover — keep handles always visible */
